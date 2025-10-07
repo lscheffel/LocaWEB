@@ -1,7 +1,33 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app, render_template
 from flask_jwt_extended import jwt_required
-from models import db, Aluguel, Contrato, Pagamento, Agenda
+from flask_mail import Message
+from models import db, Aluguel, Contrato, Pagamento, Agenda, Cliente, Propriedade
 from datetime import datetime, timedelta
+def send_new_contract_email(cliente, propriedade, rental):
+    msg = Message('Novo Contrato de Aluguel Criado',
+                  recipients=[cliente.email])
+    msg.html = render_template('emails/new_contract.html',
+                               cliente_nome=cliente.nome,
+                               propriedade_endereco=propriedade.endereco,
+                               titulo=f"Contrato de Aluguel - {propriedade.endereco}",
+                               data_inicio=rental.data_inicio.strftime('%d/%m/%Y') if rental.data_inicio else 'N/A',
+                               data_fim=rental.data_fim.strftime('%d/%m/%Y') if rental.data_fim else 'N/A',
+                               valor_aluguel=rental.valor_aluguel)
+    current_app.mail.send(msg)
+
+def send_payment_reminder_email(cliente, propriedade, payment):
+    from datetime import date
+    today = date.today()
+    days_to_due = (payment.data_vencimento - today).days
+    msg = Message('Lembrete de Pagamento de Aluguel',
+                  recipients=[cliente.email])
+    msg.html = render_template('emails/payment_reminder.html',
+                               cliente_nome=cliente.nome,
+                               propriedade_endereco=propriedade.endereco,
+                               dias_para_vencimento=days_to_due,
+                               valor=payment.valor,
+                               data_vencimento=payment.data_vencimento.strftime('%d/%m/%Y'))
+    current_app.mail.send(msg)
 
 rentals_bp = Blueprint('rentals', __name__, url_prefix='/api/rentals')
 
@@ -37,6 +63,10 @@ def create_rental():
     )
     db.session.add(new_rental)
     db.session.commit()
+    # Send new contract notification email
+    cliente = Cliente.query.get(new_rental.cliente_id)
+    propriedade = Propriedade.query.get(new_rental.propriedade_id)
+    send_new_contract_email(cliente, propriedade, new_rental)
     return jsonify({'message': 'Aluguel criado', 'id': new_rental.id}), 201
 
 @rentals_bp.route('/<int:id>', methods=['GET'])
@@ -268,3 +298,29 @@ def generate_payments(rental_id):
     db.session.add_all(payments)
     db.session.commit()
     return jsonify({'message': f'{len(payments)} pagamentos gerados'}), 201
+# Endpoint to send payment reminders for due payments
+@rentals_bp.route('/send_payment_reminders', methods=['POST'])
+@jwt_required()
+def send_payment_reminders():
+    from datetime import date
+    today = date.today()
+    due_soon = today + timedelta(days=3)  # Remind 3 days before
+    pending_payments = Pagamento.query.filter(
+        Pagamento.status == 'pendente',
+        Pagamento.data_vencimento <= due_soon,
+        Pagamento.data_vencimento >= today
+    ).all()
+
+    sent_count = 0
+    for payment in pending_payments:
+        rental = payment.aluguel
+        cliente = rental.cliente
+        propriedade = rental.propriedade
+        try:
+            send_payment_reminder_email(cliente, propriedade, payment)
+            sent_count += 1
+        except Exception as e:
+            # Log error, but continue
+            print(f"Error sending email to {cliente.email}: {e}")
+
+    return jsonify({'message': f'{sent_count} lembretes de pagamento enviados'}), 200

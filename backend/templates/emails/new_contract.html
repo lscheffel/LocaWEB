@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Contrato Criado</title>
+</head>
+<body>
+    <h2>Novo Contrato de Aluguel Criado</h2>
+    <p>Prezado(a) {{ cliente_nome }},</p>
+    <p>Informamos que um novo contrato de aluguel foi criado para a propriedade <strong>{{ propriedade_endereco }}</strong>.</p>
+    <p><strong>Detalhes do Contrato:</strong></p>
+    <ul>
+        <li>Título: {{ titulo }}</li>
+        <li>Data de Início: {{ data_inicio }}</li>
+        <li>Data de Fim: {{ data_fim }}</li>
+        <li>Valor do Aluguel: R$ {{ valor_aluguel }}</li>
+    </ul>
+    <p>Por favor, revise os termos do contrato e entre em contato conosco se houver alguma dúvida.</p>
+    <p>Atenciosamente,<br>Equipe LocaWEB</p>
+</body>
+</html>

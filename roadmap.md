@@ -21,7 +21,8 @@ LocaWEB is a modular, minimalist web control panel for comprehensive real estate
 - **Clients**: id, name, email, phone, address, notes, sales_stage, created_at, updated_at.
 - **Properties**: id, address, type, size, price, description, photos (JSON), conditions, infrastructure, latitude, longitude, created_at, updated_at.
 - **Rentals**: id, property_id, client_id, type (annual/seasonal), start_date, end_date, rent_amount, deposit, status, created_at, updated_at.
-- **Contracts**: id, rental_id, template, signed_date, terms, created_at.
+- **ContractTemplates**: id, name, content, created_at.
+- **Contracts**: id, client_id, property_id, template_id, title, terms, signed, signed_date, created_at.
 - **Payments**: id, rental_id, amount, due_date, paid_date, status.
 - **Schedules**: id, rental_id, check_in, check_out, notes.
 
@@ -150,13 +151,13 @@ graph TD
 
 - **Módulo de Clientes**: Implementado - Inclui registro, acompanhamento, funil de vendas e quadro Kanban.
 - **Módulo de Propriedades**: Implementado - Cadastro de propriedades, upload de fotos, gerenciamento de dados e integração com mapas.
-- **Módulo de Aluguéis**: Implementado - Controle de aluguéis anuais e sazonais, associação com clientes e contratos, gerenciamento de agendas, cálculos de datas de vencimento e sistema de cobrança.
+- **Módulo de Aluguéis**: Implementado - Controle de aluguéis anuais e sazonais, associação com clientes e contratos, gerenciamento de agendas, cálculos de datas de vencimento, sistema de cobrança e notificações por email para lembretes de pagamentos e novos contratos.
+- **Módulo de Contratos**: Implementado - Criação, edição, visualização e gerenciamento de contratos independentes, templates, geração de PDFs e assinatura digital simulada.
 - **Módulo de Relatórios**: Implementado - Dashboards para análises de receita, taxas de ocupação e outros indicadores.
 
 ### Phase 5: Maintenance & Extensions (Ongoing)
 - **Manutenção**: Monitoramento de erros e logs, métricas de performance, atualizações de dependências e patches de segurança.
 - **Extensões Futuras**:
-  - Módulo de Contratos: Geração e gerenciamento de contratos digitais.
   - Módulo de Pagamentos: Integração com gateways de pagamento (ex.: Stripe), rastreamento de pagamentos e faturas.
   - Módulo de Agendamentos: Controle avançado de check-in/check-out e disponibilidade.
   - Módulo de Manutenção: Rastreamento de manutenção de propriedades.

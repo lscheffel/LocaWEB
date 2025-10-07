@@ -6,6 +6,7 @@ import Clients from './components/Clients';
 import Rentals from './components/Rentals';
 import Properties from './components/Properties';
 import Reports from './components/Reports';
+import Contracts from './components/Contracts';
 import './App.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
             <Button color="inherit" component={Link} to="/clients">Clientes</Button>
             <Button color="inherit" component={Link} to="/rentals">Aluguéis</Button>
             <Button color="inherit" component={Link} to="/properties">Propriedades</Button>
+            <Button color="inherit" component={Link} to="/contracts">Contratos</Button>
             <Button color="inherit" component={Link} to="/reports">Relatórios</Button>
           </Box>
         </Toolbar>
@@ -30,6 +32,7 @@ function App() {
         <Route path="/clients" element={<Clients />} />
         <Route path="/rentals" element={<Rentals />} />
         <Route path="/properties" element={<Properties />} />
+        <Route path="/contracts" element={<Contracts />} />
         <Route path="/reports" element={<Reports />} />
       </Routes>
     </Router>

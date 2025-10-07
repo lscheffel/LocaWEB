@@ -88,20 +88,35 @@ class Aluguel(db.Model):
     propriedade = db.relationship('Propriedade', backref='alugueis')  # Relacionamento com Propriedade
     cliente = db.relationship('Cliente', backref='alugueis')  # Relacionamento com Cliente
 
+class ModeloContrato(db.Model):
+    """
+    Modelo para templates de contratos.
+    """
+    __tablename__ = 'modelos_contratos'
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(100), nullable=False)  # Nome do template
+    conteudo = db.Column(db.Text, nullable=False)  # Conteúdo do template
+    criado_em = db.Column(db.DateTime, default=datetime.utcnow)  # Data de criação
+
 class Contrato(db.Model):
     """
-    Modelo para contratos de aluguel.
+    Modelo para contratos independentes.
     """
     __tablename__ = 'contratos'
     id = db.Column(db.Integer, primary_key=True)
-    aluguel_id = db.Column(db.Integer, db.ForeignKey('alugueis.id'), nullable=False)  # ID do aluguel
-    modelo = db.Column(db.Text)  # Modelo do contrato
+    cliente_id = db.Column(db.Integer, db.ForeignKey('clientes.id'))  # ID do cliente (opcional)
+    propriedade_id = db.Column(db.Integer, db.ForeignKey('propriedades.id'))  # ID da propriedade (opcional)
+    modelo_id = db.Column(db.Integer, db.ForeignKey('modelos_contratos.id'))  # ID do template (opcional)
+    titulo = db.Column(db.String(200), nullable=False)  # Título do contrato
+    termos = db.Column(db.Text, nullable=False)  # Termos do contrato
+    assinado = db.Column(db.Boolean, default=False)  # Se o contrato foi assinado
     data_assinatura = db.Column(db.Date)  # Data de assinatura
-    termos = db.Column(db.Text)  # Termos do contrato
     criado_em = db.Column(db.DateTime, default=datetime.utcnow)  # Data de criação
 
-    # Relacionamento
-    aluguel = db.relationship('Aluguel', backref='contratos')  # Relacionamento com Aluguel
+    # Relacionamentos
+    cliente = db.relationship('Cliente', backref='contratos')  # Relacionamento com Cliente
+    propriedade = db.relationship('Propriedade', backref='contratos')  # Relacionamento com Propriedade
+    modelo = db.relationship('ModeloContrato', backref='contratos')  # Relacionamento com ModeloContrato
 
 class Pagamento(db.Model):
     """

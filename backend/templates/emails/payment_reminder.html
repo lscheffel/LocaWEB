@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Lembrete de Pagamento</title>
+</head>
+<body>
+    <h2>Lembrete de Pagamento de Aluguel</h2>
+    <p>Prezado(a) {{ cliente_nome }},</p>
+    <p>Este é um lembrete de que o pagamento do aluguel da propriedade <strong>{{ propriedade_endereco }}</strong> vence em {{ dias_para_vencimento }} dias.</p>
+    <p><strong>Detalhes do Pagamento:</strong></p>
+    <ul>
+        <li>Valor: R$ {{ valor }}</li>
+        <li>Data de Vencimento: {{ data_vencimento }}</li>
+    </ul>
+    <p>Por favor, efetue o pagamento até a data de vencimento para evitar atrasos.</p>
+    <p>Atenciosamente,<br>Equipe LocaWEB</p>
+</body>
+</html>

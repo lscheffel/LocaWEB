@@ -6,4 +6,6 @@ Flask-Migrate==4.1.0
 Flask-CORS==6.0.1
 Flask-Babel==4.0.0
 Werkzeug==2.3.7
+reportlab==4.0.7
 pytest==8.0.0
+Flask-Mail==0.9.1
